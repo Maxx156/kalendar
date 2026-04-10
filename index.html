@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Мотивационный календарь | Достигай целей каждый день</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9f0fa 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+        }
+
+        /* главная карточка */
+        .calendar-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(0px);
+            border-radius: 3rem;
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25), 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        /* шапка с мотивацией */
+        .motivation-header {
+            background: linear-gradient(135deg, #1f5e3a, #2b8c5e);
+            padding: 1.6rem 2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .motivation-header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .motivation-header h1 span {
+            background: rgba(255,255,240,0.2);
+            padding: 0.2rem 0.8rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .sub {
+            margin-top: 12px;
+            font-weight: 400;
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        /* навигация + статистика */
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background: white;
+            border-bottom: 1px solid #e2edf2;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .month-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #f8fafc;
+            padding: 0.3rem 0.8rem;
+            border-radius: 60px;
+        }
+
+        .month-controls button {
+            background: transparent;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            color: #2c3e2f;
+            font-weight: bold;
+        }
+
+        .month-controls button:hover {
+            background: #e0e8f0;
+            transform: scale(1.02);
+        }
+
+        #monthYear {
+            font-size: 1.5rem;
+            font-weight: 600;
+            min-width: 180px;
+            text-align: center;
+            color: #1e4620;
+        }
+
+        .stats {
+            background: #eef5e9;
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: baseline;
+        }
+
+        .stats p {
+            font-weight: 500;
+            color: #1b4d2b;
+        }
+
+        .stats span {
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #2b7a4b;
+            margin: 0 4px;
+        }
+
+        .progress-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .progress-bar-bg {
+            width: 160px;
+            background-color: #d0e2cf;
+            border-radius: 20px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #3ba86b, #1e6f3f);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .reset-btn {
+            background: #fde6d2;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #a54717;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reset-btn:hover {
+            background: #ffd9b5;
+            transform: translateY(-1px);
+        }
+
+        /* календарь grid */
+        .calendar-grid {
+            padding: 1.5rem 1.5rem 1rem;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 600;
+            color: #4a6a4b;
+            background: #fafef7;
+            padding: 0.5rem 0;
+            border-radius: 40px;
+        }
+
+        .weekdays div {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .day-cell {
+            aspect-ratio: 1 / 1;
+            background: #ffffff;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02), 0 0 0 1px #e9f0e6;
+            color: #2d3e2a;
+            position: relative;
+        }
+
+        .day-cell.today {
+            background: #fff7e5;
+            box-shadow: 0 0 0 2px #f3b33d, 0 4px 12px rgba(243,179,61,0.2);
+            font-weight: 700;
+            color: #aa6f20;
+        }
+
+        .day-cell.completed {
+            background: linear-gradient(145deg, #c8f0da, #b0e4c6);
+            color: #145c2e;
+            box-shadow: 0 4px 10px rgba(48, 167, 96, 0.2);
+        }
+
+        .day-cell.completed::after {
+            content: "✓";
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-left: 4px;
+            color: #1e7e48;
+        }
+
+        .day-cell.other-month {
+            background: #f9fbf8;
+            color: #b9cfbc;
+            cursor: default;
+            opacity: 0.6;
+            box-shadow: none;
+        }
+
+        .day-cell:not(.other-month):hover {
+            transform: translateY(-3px);
+            background: #eaf7ef;
+            box-shadow: 0 10px 20px -8px rgba(0,0,0,0.15);
+        }
+
+        .day-number {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* мотивационная панель */
+        .quote-panel {
+            margin: 0 1.5rem 1.8rem 1.5rem;
+            background: #fefce8;
+            border-radius: 28px;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            border-left: 8px solid #48b27a;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.03);
+        }
+
+        .quote-icon {
+            font-size: 1.7rem;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .quote-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            color: #2f5d3a;
+            line-height: 1.4;
+        }
+
+        .quote-author {
+            font-size: 0.8rem;
+            margin-top: 8px;
+            color: #8faa8a;
+            letter-spacing: 0.3px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            padding: 1rem;
+            color: #9bb59b;
+            border-top: 1px solid #e2eedf;
+            background: #fefef9;
+        }
+
+        @media (max-width: 650px) {
+            .calendar-container {
+                border-radius: 1.8rem;
+            }
+            .calendar-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .stats {
+                justify-content: center;
+            }
+            .day-cell {
+                font-size: 0.9rem;
+            }
+            .weekdays div {
+                font-size: 0.7rem;
+            }
+            .days {
+                gap: 5px;
+            }
+            .quote-text {
+                font-size: 0.95rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="calendar-container">
+    <div class="motivation-header">
+        <h1>
+            🌟 Мотивационный календарь
+            <span>каждый день — шаг вперёд</span>
+        </h1>
+        <div class="sub">Отмечай свои победы, вдохновляйся и двигайся к цели!</div>
+    </div>
+
+    <div class="calendar-nav">
+        <div class="month-controls">
+            <button id="prevMonthBtn" aria-label="Предыдущий месяц">←</button>
+            <div id="monthYear">Май 2025</div>
+            <button id="nextMonthBtn" aria-label="Следующий месяц">→</button>
+        </div>
+        <div class="stats">
+            <p>🎯 Прогресс месяца: <span id="completedCount">0</span> / <span id="totalDaysMonth">30</span></p>
+            <div class="progress-wrapper">
+                <div class="progress-bar-bg"><div class="progress-fill" id="progressFill"></div></div>
+                <button id="resetMonthBtn" class="reset-btn" title="Сбросить все отметки этого месяца">♻️ Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="calendar-grid">
+        <div class="weekdays">
+            <div>ПН</div><div>ВТ</div><div>СР</div><div>ЧТ</div><div>ПТ</div><div>СБ</div><div>ВС</div>
+        </div>
+        <div class="days" id="daysContainer"></div>
+    </div>
+
+    <div class="quote-panel" id="quotePanel">
+        <div class="quote-icon">✨</div>
+        <div class="quote-text" id="quoteMessage">Кликни на любой день, чтобы отметить успех и получить дозу мотивации!</div>
+        <div class="quote-author">— твой внутренний наставник</div>
+    </div>
+    <footer>⭐ Отмечай каждый продуктивный день — строй цепочку успеха. Данные сохраняются в браузере.</footer>
+</div>
+
+<script>
+    // ------------------------------------ МОТИВАЦИОННЫЕ ФРАЗЫ (богатая коллекция)
+    const MOTIVATION_QUOTES = [
+        "🔥 Маленькие шаги каждый день приводят к большим переменам.",
+        "💪 Ты уже сильнее, чем вчера. Просто продолжай!",
+        "✨ Каждая отмеченная галочка — это твоя инвестиция в лучшее будущее.",
+        "🌱 Даже один процент прогресса лучше, чем ничего. Ты справляешься!",
+        "🏆 Дисциплина побеждает талант. Ты доказываешь это каждый день.",
+        "🎯 Цель становится ближе с каждым твоим действием. Не сдавайся!",
+        "🧠 Ты формируешь привычку побеждать. Гордись собой!",
+        "💚 Сегодня ты сделал выбор в пользу роста. Это достойно уважения.",
+        "🌟 Каждый отмеченный день — новая ступень к твоей мечте.",
+        "📈 Прогресс не всегда виден сразу, но ты уже на пути к успеху.",
+        "⚡️ Энергия и настойчивость приведут тебя куда угодно. Молодец!",
+        "🍀 Не жди идеального момента, создавай его сам. Отличная работа!",
+        "🎨 Ты автор своей жизни. Раскрась этот месяц яркими отметками!",
+        "🦁 Смелость быть лучше каждый день — вот твоя суперсила.",
+        "🧘‍♂️ Даже тихие дни имеют значение. Спасибо себе за заботу.",
+        "🏅 Твой энтузиазм вдохновляет! Продолжай в том же духе.",
+        "🌊 Океан состоит из капель. Твои ежедневные дела — это сила.",
+        "💎 Ты строишь характер и веру в себя. Это бесценно.",
+        "🚀 Нет предела совершенству. Отличная отметка!",
+        "❤️ Помни: каждый день — это шанс начать или продолжить. Ты справляешься."
+    ];
+
+    // Дополнительные фразы для особых событий (при сбросе / первом клике)
+    const SPECIAL_MESSAGES = {
+        FIRST_MARK: "🎉 Ура! Первая отметка в этом месяце! Ты задал мощный старт!",
+        MILESTONE_5: "🏅 КРУТО! Уже 5 дней! Ты невероятно стабилен 🔥",
+        MILESTONE_10: "🎯 10 ДНЕЙ! Половина пути к идеальному месяцу! Продолжай в том же духе!",
+        MILESTONE_15: "⚡️ 15 ДНЕЙ! Твой прогресс поражает! Ты — мотивация для других!",
+        MILESTONE_20: "💎 20 ДНЕЙ! Ты почти у цели! Горжусь твоей настойчивостью!",
+        RESET: "🔄 Ты очистил месяц. Впереди чистый лист — время для новых рекордов!",
+        UNMARK: "🍃 Отметка снята? Не беда, завтра новый день — можно вернуться сильнее!"
+    };
+
+    // ---------- Глобальные переменные ----------
+    let currentYear = 2025;
+    let currentMonth = 3;      // 0-январь, по умолчанию апрель (индекс 3), установим позже в реальный
+    let marksMap = new Map();   // ключ "YYYY-MM-DD" => true/false (храним true только для отмеченных)
+
+    // DOM элементы
+    const monthYearSpan = document.getElementById('monthYear');
+    const daysContainer = document.getElementById('daysContainer');
+    const completedCountSpan = document.getElementById('completedCount');
+    const totalDaysMonthSpan = document.getElementById('totalDaysMonth');
+    const progressFillDiv = document.getElementById('progressFill');
+    const quoteMessageSpan = document.getElementById('quoteMessage');
+    const prevBtn = document.getElementById('prevMonthBtn');
+    const nextBtn = document.getElementById('nextMonthBtn');
+    const resetBtn = document.getElementById('resetMonthBtn');
+
+    // ------------------ Инициализация даты реальной ------------------
+    function initCurrentDate() {
+        const today = new Date();
+        currentYear = today.getFullYear();
+        currentMonth = today.getMonth();
+    }
+    initCurrentDate();
+
+    // ------------------ Работа с localStorage ------------------
+    function loadMarksFromStorage() {
+        const stored = localStorage.getItem('motivation_calendar_marks');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                marksMap = new Map(Object.entries(parsed));
+            } catch(e) { marksMap = new Map(); }
+        } else {
+            marksMap = new Map();
+        }
+    }
+
+    function saveMarksToStorage() {
+        const obj = Object.fromEntries(marksMap);
+        localStorage.setItem('motivation_calendar_marks', JSON.stringify(obj));
+    }
+
+    // Получить строку даты из year, month, day (месяц от 0)
+    function getDateKey(year, month, day) {
+        return `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    }
+
+    // проверка, отмечен ли конкретный день
+    function isDayMarked(year, month, day) {
+        const key = getDateKey(year, month, day);
+        return marksMap.get(key) === true;
+    }
+
+    // установить отметку (true/false)
+    function setDayMarked(year, month, day, marked) {
+        const key = getDateKey(year, month, day);
+        if (marked) {
+            marksMap.set(key, true);
+        } else {
+            marksMap.delete(key);
+        }
+        saveMarksToStorage();
+    }
+
+    // toggle отметки, возвращает новое состояние
+    function toggleDayMark(year, month, day) {
+        const currently = isDayMarked(year, month, day);
+        const newState = !currently;
+        setDayMarked(year, month, day, newState);
+        return newState;
+    }
+
+    // Получить количество отмеченных дней в текущем отображаемом месяце
+    function getCurrentMonthMarkedCount() {
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        let count = 0;
+        for (let d = 1; d <= daysInMonth; d++) {
+            if (isDayMarked(currentYear, currentMonth, d)) count++;
+        }
+        return count;
+    }
+
+    // Обновить статистику и прогресс-бар
+    function updateStats() {
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        const marked = getCurrentMonthMarkedCount();
+        completedCountSpan.innerText = marked;
+        totalDaysMonthSpan.innerText = daysInMonth;
+        const percent = (marked / daysInMonth) * 100;
+        progressFillDiv.style.width = `${percent}%`;
+        return { marked, total: daysInMonth, percent };
+    }
+
+    // Показать мотивационную фразу (стандартную случайную или специальную)
+    let lastSpecialQuoteTime = 0;
+    function showMotivationQuote(customMessage = null, isSpecial = false) {
+        if (customMessage) {
+            quoteMessageSpan.innerHTML = customMessage;
+            return;
+        }
+        // случайная фраза из основного массива
+        const randomIndex = Math.floor(Math.random() * MOTIVATION_QUOTES.length);
+        let finalQuote = MOTIVATION_QUOTES[randomIndex];
+        if (!isSpecial) {
+            // добавим маленькую эмодзи-изюминку
+            const emojis = ["✨","💪","🔥","⭐️","🌿","🎯"];
+            const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)];
+            finalQuote = `${randomEmoji} ${finalQuote}`;
+        }
+        quoteMessageSpan.innerHTML = finalQuote;
+    }
+
+    // Обработка милстоунов при отметке дня (вызывается после изменения отметки)
+    function checkMilestoneAndMotivate(markedCount, justMarked) {
+        if (!justMarked) {
+            // если сняли отметку - показываем поддерживающую фразу
+            showMotivationQuote(SPECIAL_MESSAGES.UNMARK, true);
+            return;
+        }
+        // отметили день: проверим особые рубежи
+        if (markedCount === 1) {
+            showMotivationQuote(SPECIAL_MESSAGES.FIRST_MARK, true);
+        } else if (markedCount === 5) {
+            showMotivationQuote(SPECIAL_MESSAGES.MILESTONE_5, true);
+        } else if (markedCount === 10) {
+            showMotivationQuote(SPECIAL_MESSAGES.MILESTONE_10, true);
+        } else if (markedCount === 15) {
+            showMotivationQuote(SPECIAL_MESSAGES.MILESTONE_15, true);
+        } else if (markedCount === 20) {
+            showMotivationQuote(SPECIAL_MESSAGES.MILESTONE_20, true);
+        } else {
+            // обычная случайная мотивация
+            showMotivationQuote();
+        }
+    }
+
+    // Рендер календаря (полная перерисовка)
+    function renderCalendar() {
+        // обновим шапку месяц/год
+        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        monthYearSpan.innerText = `${monthNames[currentMonth]} ${currentYear}`;
+
+        // Получаем первый день месяца (0 - понедельник при нашей настройке недели с ПН)
+        // Для корректной сетки: первый день недели ПН, getDay() в JS: 0=ВС,1=ПН,...,6=СБ.
+        // Нам нужно смещение: если getDay() === 0 -> индекс 6 (воскресенье в конце), иначе getDay()-1
+        const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+        let startWeekIndex = firstDayOfMonth.getDay(); // 0 вс .. 6 сб
+        // преобразуем в индекс для начала с ПН (0=ПН,6=ВС)
+        let startOffset = (startWeekIndex === 0) ? 6 : startWeekIndex - 1;
+        
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        // предыдущий месяц данные для пустых ячеек
+        const prevMonthDate = new Date(currentYear, currentMonth, 0);
+        const daysInPrevMonth = prevMonthDate.getDate();
+        
+        const totalCells = 42; // 6 строк * 7 дней
+        daysContainer.innerHTML = '';
+        
+        let todayDate = new Date();
+        let todayY = todayDate.getFullYear();
+        let todayM = todayDate.getMonth();
+        let todayD = todayDate.getDate();
+        
+        for (let i = 0; i < totalCells; i++) {
+            let cellYear = currentYear;
+            let cellMonth = currentMonth;
+            let cellDay = 0;
+            let isOtherMonth = false;
+            
+            if (i < startOffset) {
+                // дни предыдущего месяца
+                const prevMonthDayCount = daysInPrevMonth - (startOffset - i) + 1;
+                cellDay = prevMonthDayCount;
+                cellMonth = currentMonth - 1;
+                if (cellMonth < 0) {
+                    cellMonth = 11;
+                    cellYear--;
+                }
+                isOtherMonth = true;
+            } 
+            else if (i >= startOffset + daysInMonth) {
+                // дни следующего месяца
+                const nextMonthDay = i - (startOffset + daysInMonth) + 1;
+                cellDay = nextMonthDay;
+                cellMonth = currentMonth + 1;
+                if (cellMonth > 11) {
+                    cellMonth = 0;
+                    cellYear++;
+                }
+                isOtherMonth = true;
+            } 
+            else {
+                // текущий месяц
+                cellDay = i - startOffset + 1;
+                cellMonth = currentMonth;
+                cellYear = currentYear;
+                isOtherMonth = false;
+            }
+            
+            const dayDiv = document.createElement('div');
+            dayDiv.className = 'day-cell';
+            if (isOtherMonth) {
+                dayDiv.classList.add('other-month');
+            } else {
+                // проверяем отметку
+                const marked = isDayMarked(cellYear, cellMonth, cellDay);
+                if (marked) dayDiv.classList.add('completed');
+                
+                // сегодняшний день?
+                if (!isOtherMonth && cellYear === todayY && cellMonth === todayM && cellDay === todayD) {
+                    dayDiv.classList.add('today');
+                }
+                
+                // Добавляем data атрибуты для клика
+                dayDiv.setAttribute('data-year', cellYear);
+                dayDiv.setAttribute('data-month', cellMonth);
+                dayDiv.setAttribute('data-day', cellDay);
+                dayDiv.style.cursor = 'pointer';
+            }
+            
+            // отображение номера дня
+            const numberSpan = document.createElement('span');
+            numberSpan.className = 'day-number';
+            numberSpan.innerText = cellDay;
+            dayDiv.appendChild(numberSpan);
+            
+            daysContainer.appendChild(dayDiv);
+        }
+        
+        // Обновить статистику и прогресс
+        const stats = updateStats();
+        
+        // добавим обработчики кликов для ячеек текущего месяца (не other-month)
+        const allCells = document.querySelectorAll('.day-cell');
+        allCells.forEach(cell => {
+            if (!cell.classList.contains('other-month')) {
+                cell.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const year = parseInt(cell.getAttribute('data-year'));
+                    const month = parseInt(cell.getAttribute('data-month'));
+                    const day = parseInt(cell.getAttribute('data-day'));
+                    if (isNaN(year) || isNaN(month) || isNaN(day)) return;
+                    
+                    // текущее состояние до изменения
+                    const wasMarked = isDayMarked(year, month, day);
+                    const newMarkedState = !wasMarked;
+                    
+                    // обновляем глобальное хранилище
+                    setDayMarked(year, month, day, newMarkedState);
+                    
+                    // перерисовываем календарь (чтобы классы обновились)
+                    renderCalendar();
+                    
+                    // после перерисовки получаем новое кол-во отмеченных дней в этом месяце
+                    const newMarkedCount = getCurrentMonthMarkedCount();
+                    
+                    // показать мотивационное сообщение с учётом milestones
+                    if (newMarkedState) {
+                        // отметили
+                        checkMilestoneAndMotivate(newMarkedCount, true);
+                    } else {
+                        // сняли отметку
+                        showMotivationQuote(SPECIAL_MESSAGES.UNMARK, true);
+                    }
+                });
+            }
+        });
+    }
+    
+    // Сброс отметок текущего месяца
+    function resetCurrentMonthMarks() {
+        const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+        let anyRemoved = false;
+        for (let d = 1; d <= daysInMonth; d++) {
+            const key = getDateKey(currentYear, currentMonth, d);
+            if (marksMap.has(key)) {
+                marksMap.delete(key);
+                anyRemoved = true;
+            }
+        }
+        if (anyRemoved) {
+            saveMarksToStorage();
+            renderCalendar();
+            showMotivationQuote(SPECIAL_MESSAGES.RESET, true);
+        } else {
+            // если и так не было отметок
+            showMotivationQuote("✨ В этом месяце пока нет отметок — сейчас идеальное время, чтобы начать!", false);
+        }
+    }
+    
+    // Переключение месяца
+    function changeMonth(delta) {
+        let newMonth = currentMonth + delta;
+        let newYear = currentYear;
+        if (newMonth < 0) {
+            newMonth = 11;
+            newYear--;
+        } else if (newMonth > 11) {
+            newMonth = 0;
+            newYear++;
+        }
+        currentMonth = newMonth;
+        currentYear = newYear;
+        renderCalendar();
+        // после смены месяца показываем вдохновляющую фразу
+        const monthNamesShort = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        showMotivationQuote(`🌸 ${monthNamesShort[currentMonth]} — идеальный месяц для новых побед. Отмечай каждый день!`, false);
+    }
+    
+    // ---------- Инициализация событий и загрузка ----------
+    function init() {
+        loadMarksFromStorage();
+        renderCalendar();
+        
+        prevBtn.addEventListener('click', () => changeMonth(-1));
+        nextBtn.addEventListener('click', () => changeMonth(1));
+        resetBtn.addEventListener('click', () => {
+            if (confirm(`Сбросить все отметки за ${monthYearSpan.innerText}? Это действие необратимо, но ты всегда можешь отметить дни заново!`)) {
+                resetCurrentMonthMarks();
+            }
+        });
+        
+        // приветственная фраза при загрузке
+        setTimeout(() => {
+            showMotivationQuote("🌞 Привет! Начни отмечать свои успехи уже сегодня. Каждый клик — шаг к лучшей версии себя!", false);
+        }, 200);
+    }
+    
+    init();
+</script>
+</body>
+</html>
